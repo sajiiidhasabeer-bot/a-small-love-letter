@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sealed With Love</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FAF3E8;
+      --cream-card: #FFFBF4;
+      --brown: #4A3222;
+      --brown-soft: #8C6D53;
+      --grid-fine: rgba(140, 109, 83, 0.14);
+      --grid-major: rgba(140, 109, 83, 0.28);
+      --velvet-red: #6E101E;
+      --velvet-dark: #450711;
+    }
+    body {
+      background-color: var(--cream);
+      background-image:
+        linear-gradient(to right, var(--grid-fine) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-fine) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px);
+      background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+      color: var(--brown);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+    .font-serif-romantic { font-family: 'Cormorant Garamond', serif; }
+    .font-hand { font-family: 'Caveat', cursive; }
+    .paper-card {
+      background: var(--cream-card);
+      border: 1.5px dashed rgba(74, 50, 34, 0.35);
+      box-shadow: 0 12px 30px rgba(74, 50, 34, 0.08);
+      position: relative;
+    }
+    .tape {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 96px;
+      height: 24px;
+      background: rgba(210, 180, 140, 0.55);
+      border-left: 1px dashed rgba(74, 50, 34, 0.2);
+      border-right: 1px dashed rgba(74, 50, 34, 0.2);
+    }
+    .heart-stage {
+      perspective: 1000px;
+    }
+    .heart-half {
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+    }
+    .opened .heart-left {
+      transform: translateX(-55px) rotate(-16deg) scale(0.92);
+      opacity: 0.2;
+    }
+    .opened .heart-right {
+      transform: translateX(55px) rotate(16deg) scale(0.92);
+      opacity: 0.2;
+    }
+    .letter-reveal {
+      opacity: 0;
+      transform: translateY(18px) scale(0.95);
+      transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+      pointer-events: none;
+    }
+    .opened .letter-reveal {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6">
+
+  <!-- CREATOR MODE -->
+  <main id="creatorView" class="w-full max-w-md paper-card rounded-2xl p-6 sm:p-8 hidden">
+    <div class="tape"></div>
+    <div class="text-center mb-6">
+      <p class="font-hand text-2xl text-[#6E101E]">Sealed With Love</p>
+      <h1 class="font-serif-romantic text-4xl font-bold tracking-tight mt-1">I Love You</h1>
+      <p class="text-xs text-[#8C6D53] mt-1">Write a note & share a private heart link</p>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[#8C6D53] mb-1">To (Name)</label>
+        <input id="toInput" type="text" placeholder="My favorite person"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF3E8] border border-[#8C6D53]/30 focus:outline-none focus:border-[#6E101E] text-sm" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[#8C6D53] mb-1">Your Message</label>
+        <textarea id="msgInput" rows="4" placeholder="Write something straight from the heart..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF3E8] border border-[#8C6D53]/30 focus:outline-none focus:border-[#6E101E] text-sm"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[#8C6D53] mb-1">From (Your Name)</label>
+        <input id="fromInput" type="text" placeholder="Always yours"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF3E8] border border-[#8C6D53]/30 focus:outline-none focus:border-[#6E101E] text-sm" />
+      </div>
+
+      <button id="generateBtn"
+        class="w-full py-3 rounded-xl bg-[#6E101E] hover:bg-[#450711] text-[#FAF3E8] font-medium text-sm tracking-wide transition shadow-md">
+        Seal & Create Shareable Link
+      </button>
+    </div>
+
+    <div id="shareBox" class="mt-5 p-4 rounded-xl bg-[#FAF3E8] border border-dashed border-[#6E101E]/40 hidden">
+      <p class="text-xs font-medium text-[#6E101E] mb-2">Your private link is ready:</p>
+      <input id="shareLink" type="text" readonly
+        class="w-full px-3 py-2 text-xs rounded-lg bg-white border border-[#8C6D53]/30 mb-2.5" />
+      <div class="flex gap-2">
+        <button id="copyBtn"
+          class="flex-1 py-2 rounded-lg bg-[#4A3222] text-[#FAF3E8] text-xs font-medium">
+          Copy Link
+        </button>
+        <button id="previewBtn"
+          class="flex-1 py-2 rounded-lg border border-[#4A3222] text-[#4A3222] text-xs font-medium">
+          Preview Heart
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- RECIPIENT VIEW -->
+  <section id="recipientView" class="w-full max-w-md flex flex-col items-center hidden">
+    <p id="hintText" class="font-hand text-2xl text-[#6E101E] mb-4 animate-pulse">Tap the heart to open</p>
+
+    <div id="heartStage" class="heart-stage relative w-full h-[360px] flex items-center justify-center cursor-pointer select-none">
+      <!-- Heart SVG split into two halves -->
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <svg viewBox="0 0 200 180" class="w-64 h-64 drop-shadow-xl overflow-visible">
+          <defs>
+            <linearGradient id="velvetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#8A1628"/>
+              <stop offset="60%" stop-color="#6E101E"/>
+              <stop offset="100%" stop-color="#3E060F"/>
+            </linearGradient>
+            <clipPath id="leftClip"><rect x="0" y="0" width="100" height="180"/></clipPath>
+            <clipPath id="rightClip"><rect x="100" y="0" width="100" height="180"/></clipPath>
+          </defs>
+          <path class="heart-half heart-left" clip-path="url(#leftClip)"
+            d="M100 165 C90 155 15 105 15 55 C15 25 38 8 62 8 C80 8 94 20 100 32 C106 20 120 8 138 8 C162 8 185 25 185 55 C185 105 110 155 100 165 Z"
+            fill="url(#velvetGrad)" />
+          <path class="heart-half heart-right" clip-path="url(#rightClip)"
+            d="M100 165 C90 155 15 105 15 55 C15 25 38 8 62 8 C80 8 94 20 100 32 C106 20 120 8 138 8 C162 8 185 25 185 55 C185 105 110 155 100 165 Z"
+            fill="url(#velvetGrad)" />
+        </svg>
+      </div>
+
+      <!-- Hidden Love Letter -->
+      <div class="letter-reveal w-full paper-card rounded-2xl p-6 sm:p-7 text-center relative z-10">
+        <div class="tape"></div>
+        <p class="font-hand text-xl text-[#8C6D53]">For <span id="displayTo">You</span>,</p>
+        <h2 class="font-serif-romantic text-4xl font-bold text-[#6E101E] my-2">I Love You</h2>
+        <p id="displayMsg" class="text-sm sm:text-base leading-relaxed text-[#4A3222] whitespace-pre-wrap my-4"></p>
+        <p class="font-hand text-2xl text-[#6E101E] mt-4">— <span id="displayFrom">Always Yours</span></p>
+      </div>
+    </div>
+
+    <button id="createOwnBtn"
+      class="mt-6 text-xs text-[#8C6D53] underline underline-offset-4 hover:text-[#6E101E]">
+      Create your own sealed letter
+    </button>
+  </section>
+
+  <script>
+    const creatorView = document.getElementById('creatorView');
+    const recipientView = document.getElementById('recipientView');
+    const toInput = document.getElementById('toInput');
+    const msgInput = document.getElementById('msgInput');
+    const fromInput = document.getElementById('fromInput');
+    const generateBtn = document.getElementById('generateBtn');
+    const shareBox = document.getElementById('shareBox');
+    const shareLink = document.getElementById('shareLink');
+    const copyBtn = document.getElementById('copyBtn');
+    const previewBtn = document.getElementById('previewBtn');
+    const heartStage = document.getElementById('heartStage');
+    const hintText = document.getElementById('hintText');
+    const displayTo = document.getElementById('displayTo');
+    const displayMsg = document.getElementById('displayMsg');
+    const displayFrom = document.getElementById('displayFrom');
+    const createOwnBtn = document.getElementById('createOwnBtn');
+
+    function encodeData(obj) {
+      const json = JSON.stringify(obj);
+      return btoa(unescape(encodeURIComponent(json)));
+    }
+
+    function decodeData(str) {
+      const json = decodeURIComponent(escape(atob(str)));
+      return JSON.parse(json);
+    }
+
+    function showRecipient(data) {
+      creatorView.classList.add('hidden');
+      recipientView.classList.remove('hidden');
+      heartStage.classList.remove('opened');
+      hintText.style.opacity = '1';
+      displayTo.textContent = data.to || 'My Love';
+      displayMsg.textContent = data.msg || 'Every moment with you is my favorite memory.';
+      displayFrom.textContent = data.from || 'Always Yours';
+    }
+
+    function init() {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith('#love=')) {
+        try {
+          const data = decodeData(hash.replace('#love=', ''));
+          showRecipient(data);
+          return;
+        } catch (e) {}
+      }
+      creatorView.classList.remove('hidden');
+      recipientView.classList.add('hidden');
+    }
+
+    generateBtn.addEventListener('click', () => {
+      const data = {
+        to: toInput.value.trim() || 'My Love',
+        msg: msgInput.value.trim() || 'I love you more than words can ever hold.',
+        from: fromInput.value.trim() || 'Always Yours'
+      };
+      const base = window.location.href.split('#')[0];
+      const url = `${base}#love=${encodeData(data)}`;
+      shareLink.value = url;
+      shareBox.classList.remove('hidden');
+    });
+
+    copyBtn.addEventListener('click', () => {
+      shareLink.select();
+      navigator.clipboard.writeText(shareLink.value);
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => copyBtn.textContent = 'Copy Link', 2000);
+    });
+
+    previewBtn.addEventListener('click', () => {
+      if (shareLink.value.includes('#love=')) {
+        window.location.hash = shareLink.value.split('#')[1];
+        init();
+      }
+    });
+
+    heartStage.addEventListener('click', () => {
+      heartStage.classList.toggle('opened');
+      hintText.style.opacity = heartStage.classList.contains('opened') ? '0' : '1';
+    });
+
+    createOwnBtn.addEventListener('click', () => {
+      window.location.hash = '';
+      init();
+    });
+
+    init();
+  </script>
+</body>
+</html>
